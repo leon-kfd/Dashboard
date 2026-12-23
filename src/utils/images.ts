@@ -93,7 +93,26 @@ export function getTargetIcon(target: string, type: 'redirect' | 'source' = 'red
   return result
 }
 
+export function isInternalUrl(target: string) {
+  if (!target) return false
+  const host = target.replace(/^https?:\/\//i, '').split('/')[0].split(':')[0]
+  if (host === 'localhost') return true
+  return /^(127\.|192\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)
+}
+
+export function getDirectFavicon(target: string) {
+  const url = /^https?:\/\//i.test(target) ? target : `http://${target}`
+  try {
+    return `${new URL(url).origin}/favicon.ico`
+  } catch {
+    return `${target.replace(/\/+$/, '')}/favicon.ico`
+  }
+}
+
 export async function getTargetIconLink(target: string, disabledCache = false) {
+  if (isInternalUrl(target)) {
+    return getDirectFavicon(target)
+  }
   let result = `${apiURL}/api/icon?url=${encodeURIComponent(target.replace(/http(s)?:\/\//, ''))}`
   if (disabledCache) {
     result += '&disabledCache=1'
@@ -105,6 +124,9 @@ export async function getTargetIconLink(target: string, disabledCache = false) {
 }
 
 export function getTargetIconV2(target: string) {
+  if (isInternalUrl(target)) {
+    return getDirectFavicon(target)
+  }
   return `${apiURL}/api/icon/v2?url=${encodeURIComponent(target.replace(/http(s)?:\/\//, ''))}`
 }
 

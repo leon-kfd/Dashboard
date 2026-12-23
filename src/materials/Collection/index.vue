@@ -143,7 +143,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref, toRaw, unref, h } from 'vue'
 import { keyboardMap } from './utils'
 import { useStore } from '@/store'
-import { getBase64ByAjax, getTargetIconV2 } from '@/utils/images'
+import { getBase64ByAjax, getTargetIconV2, isInternalUrl } from '@/utils/images'
 import { mapPosition } from '@/plugins/position-selector'
 import { useI18n } from 'vue-i18n'
 import IframeOpener from '@/components/Global/IframeOpener.vue'
@@ -302,6 +302,8 @@ const handleUserKeySave = async () => {
   let icon = ''
   if (editState.editingInfo.iconType === 'network') {
     icon = editState.editingInfo.iconLink
+  } else if (isInternalUrl(editState.editingInfo.url)) {
+    icon = getTargetIconV2(editState.editingInfo.url)
   } else {
     try {
       icon = await getBase64ByAjax(getTargetIconV2(editState.editingInfo.url))

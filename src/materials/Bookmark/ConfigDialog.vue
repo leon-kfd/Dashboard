@@ -130,7 +130,7 @@
 
 <script lang="ts" setup>
 import { ref, reactive, computed, watch, toRaw } from 'vue'
-import { getBase64ByAjax, getTargetIconLink, getTargetIconV2 } from '@/utils/images'
+import { getBase64ByAjax, getDirectFavicon, getTargetIconLink, getTargetIconV2, isInternalUrl } from '@/utils/images'
 import StandardColorPicker from '@/components/FormControl/StandardColorPicker.vue'
 import IconifyPicker from '@/components/Tools/IconifyPicker.vue'
 import { ElNotification } from 'element-plus'
@@ -254,7 +254,10 @@ const submit = () => {
       loading.value = true
       if (state.formData.type === 'icon') {
         try {
-          if (cacheIcon.value && state.formData.iconType === 'api' && tempIconLink.value && state.formData.url) {
+          if (state.formData.iconType === 'api' && state.formData.url && isInternalUrl(state.formData.url)) {
+            state.formData.iconType = 'network'
+            state.formData.iconPath = getDirectFavicon(state.formData.url)
+          } else if (cacheIcon.value && state.formData.iconType === 'api' && tempIconLink.value && state.formData.url) {
             const base64 = await getBase64ByAjax(getTargetIconV2(state.formData.url), 'image/x-icon')
             state.formData.iconType = 'network'
             state.formData.iconPath = base64
